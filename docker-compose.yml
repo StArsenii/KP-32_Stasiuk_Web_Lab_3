@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  casdoor:
+    image: casbin/casdoor-all-in-one
+    container_name: casdoor
+    restart: always
+    environment:
+      - RUNNING_IN_DOCKER=true
+
+
+  nginx:
+    image: nginx:latest
+    container_name: casdoor-proxy
+    restart: always
+    ports:
+      - "10443:10443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./localhost.pem:/etc/nginx/ssl/localhost.pem:ro
+      - ./localhost-key.pem:/etc/nginx/ssl/localhost-key.pem:ro
+    depends_on:
+      - casdoor
